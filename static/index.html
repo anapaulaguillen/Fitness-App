@@ -2,7 +2,11 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="theme-color" content="#0a0e1a" />
   <title>Fitness Tracker</title>
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
   <style>
@@ -35,10 +39,11 @@
     nav {
       background: var(--surface);
       border-bottom: 1px solid var(--border);
-      padding: 0 24px;
+      padding: 0 16px;
+      padding-top: env(safe-area-inset-top);
       display: flex;
       align-items: center;
-      gap: 32px;
+      gap: 16px;
       height: 56px;
       position: sticky;
       top: 0;
@@ -46,13 +51,13 @@
     }
 
     .nav-brand {
-      font-size: 18px;
+      font-size: 17px;
       font-weight: 700;
       background: linear-gradient(135deg, var(--blue), var(--teal));
       -webkit-background-clip: text;
       -webkit-text-fill-color: transparent;
       background-clip: text;
-      margin-right: 8px;
+      white-space: nowrap;
     }
 
     .nav-tabs { display: flex; gap: 4px; }
@@ -61,23 +66,24 @@
       background: none;
       border: none;
       color: var(--sub);
-      padding: 8px 16px;
+      padding: 8px 14px;
       border-radius: 6px;
       cursor: pointer;
       font-size: 14px;
       font-weight: 500;
       transition: all 0.15s;
+      min-height: 44px;
     }
     .tab-btn:hover { background: var(--surface2); color: var(--text); }
     .tab-btn.active { background: var(--blue); color: #fff; }
 
-    .nav-right { margin-left: auto; display: flex; align-items: center; gap: 12px; }
+    .nav-right { margin-left: auto; display: flex; align-items: center; gap: 8px; }
 
     #sync-btn {
       background: var(--surface2);
       border: 1px solid var(--border);
       color: var(--text);
-      padding: 7px 16px;
+      padding: 8px 14px;
       border-radius: 7px;
       cursor: pointer;
       font-size: 13px;
@@ -86,95 +92,113 @@
       display: flex;
       align-items: center;
       gap: 6px;
+      min-height: 44px;
+      white-space: nowrap;
     }
     #sync-btn:hover { border-color: var(--blue); color: var(--blue); }
     #sync-btn.syncing { opacity: 0.6; pointer-events: none; }
 
-    #sync-status { font-size: 12px; color: var(--muted); }
+    #sync-status { font-size: 11px; color: var(--muted); display: none; }
+    @media (min-width: 600px) { #sync-status { display: block; } }
+    .sync-label { display: none; }
+    @media (min-width: 480px) { .sync-label { display: inline; } }
 
     /* ── Layout ── */
-    .page { display: none; padding: 24px; max-width: 1280px; margin: 0 auto; }
+    .page { display: none; padding: 16px; max-width: 1280px; margin: 0 auto; }
     .page.active { display: block; }
+    @media (min-width: 600px) { .page { padding: 24px; } }
 
     /* ── Metric Cards ── */
     .cards-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
-      gap: 16px;
-      margin-bottom: 24px;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+    @media (min-width: 600px) {
+      .cards-grid { grid-template-columns: repeat(3, 1fr); gap: 16px; margin-bottom: 24px; }
+    }
+    @media (min-width: 900px) {
+      .cards-grid { grid-template-columns: repeat(6, 1fr); }
     }
 
     .card {
       background: var(--surface);
       border: 1px solid var(--border);
       border-radius: 12px;
-      padding: 20px;
+      padding: 14px;
     }
+    @media (min-width: 600px) { .card { padding: 20px; } }
 
     .card-label {
-      font-size: 12px;
+      font-size: 11px;
       color: var(--muted);
       text-transform: uppercase;
       letter-spacing: 0.06em;
-      margin-bottom: 8px;
+      margin-bottom: 6px;
     }
 
     .card-value {
-      font-size: 32px;
+      font-size: 26px;
       font-weight: 700;
       line-height: 1;
       margin-bottom: 4px;
     }
+    @media (min-width: 600px) { .card-value { font-size: 32px; } }
 
-    .card-sub { font-size: 13px; color: var(--sub); }
+    .card-sub { font-size: 12px; color: var(--sub); }
 
     .card-icon {
-      width: 36px;
-      height: 36px;
+      width: 30px;
+      height: 30px;
       border-radius: 8px;
       display: flex;
       align-items: center;
       justify-content: center;
-      font-size: 18px;
-      margin-bottom: 12px;
+      font-size: 16px;
+      margin-bottom: 10px;
     }
+    @media (min-width: 600px) { .card-icon { width: 36px; height: 36px; font-size: 18px; } }
 
     /* ── Charts ── */
     .charts-grid {
       display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 16px;
-      margin-bottom: 24px;
+      grid-template-columns: 1fr;
+      gap: 12px;
+      margin-bottom: 16px;
     }
-
-    @media (max-width: 800px) { .charts-grid { grid-template-columns: 1fr; } }
+    @media (min-width: 800px) {
+      .charts-grid { grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 24px; }
+    }
 
     .chart-card {
       background: var(--surface);
       border: 1px solid var(--border);
       border-radius: 12px;
-      padding: 20px;
+      padding: 14px;
     }
+    @media (min-width: 600px) { .chart-card { padding: 20px; } }
 
     .chart-title {
-      font-size: 14px;
+      font-size: 12px;
       font-weight: 600;
-      margin-bottom: 16px;
+      margin-bottom: 12px;
       color: var(--sub);
       text-transform: uppercase;
       letter-spacing: 0.05em;
     }
 
-    .chart-wrap { position: relative; height: 220px; }
+    .chart-wrap { position: relative; height: 180px; }
+    @media (min-width: 600px) { .chart-wrap { height: 220px; } }
 
     /* ── Activities table ── */
     .section-title {
-      font-size: 14px;
+      font-size: 12px;
       font-weight: 600;
       color: var(--sub);
       text-transform: uppercase;
       letter-spacing: 0.05em;
-      margin-bottom: 12px;
+      margin-bottom: 10px;
     }
 
     .activities-table {
@@ -182,23 +206,26 @@
       border: 1px solid var(--border);
       border-radius: 12px;
       overflow: hidden;
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
     }
 
-    table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    table { width: 100%; border-collapse: collapse; font-size: 13px; min-width: 500px; }
 
     thead { background: var(--surface2); }
 
     th {
-      padding: 10px 16px;
+      padding: 10px 12px;
       text-align: left;
       font-size: 11px;
       color: var(--muted);
       text-transform: uppercase;
       letter-spacing: 0.06em;
       font-weight: 600;
+      white-space: nowrap;
     }
 
-    td { padding: 10px 16px; border-top: 1px solid var(--border); }
+    td { padding: 10px 12px; border-top: 1px solid var(--border); white-space: nowrap; }
 
     tr:hover td { background: var(--surface2); }
 
@@ -219,7 +246,7 @@
     .badge-default { background: rgba(100,116,139,0.2); color: var(--sub); }
 
     /* ── Chat ── */
-    #chat-page { display: none; flex-direction: column; height: calc(100vh - 56px); padding: 0; }
+    #chat-page { display: none; flex-direction: column; height: calc(100vh - 56px); height: calc(100dvh - 56px); padding: 0; }
     #chat-page.active { display: flex; }
 
     .chat-layout {
@@ -229,8 +256,9 @@
       margin: 0 auto;
       width: 100%;
       height: 100%;
-      padding: 24px 24px 0;
+      padding: 16px 16px 0;
     }
+    @media (min-width: 600px) { .chat-layout { padding: 24px 24px 0; } }
 
     .chat-header {
       margin-bottom: 16px;
@@ -345,12 +373,13 @@
       border: 1px solid var(--border);
       border-radius: 10px;
       color: var(--text);
-      padding: 10px 14px;
-      font-size: 14px;
+      padding: 12px 14px;
+      font-size: 16px; /* 16px prevents iOS zoom on focus */
       font-family: inherit;
       resize: none;
       outline: none;
       transition: border-color 0.15s;
+      min-height: 44px;
     }
     #chat-input:focus { border-color: var(--blue); }
     #chat-input::placeholder { color: var(--muted); }
@@ -360,12 +389,14 @@
       border: none;
       border-radius: 10px;
       color: #fff;
-      padding: 10px 20px;
+      padding: 12px 20px;
       cursor: pointer;
       font-size: 14px;
       font-weight: 600;
       transition: opacity 0.15s;
       align-self: flex-end;
+      min-height: 44px;
+      min-width: 72px;
     }
     #send-btn:hover { opacity: 0.85; }
     #send-btn:disabled { opacity: 0.4; cursor: not-allowed; }
@@ -407,7 +438,7 @@
   <div class="nav-right">
     <span id="sync-status">Not synced</span>
     <button id="sync-btn" onclick="syncData()">
-      <span id="sync-icon">↻</span> Sync Garmin
+      <span id="sync-icon">↻</span><span class="sync-label"> Sync Garmin</span>
     </button>
   </div>
 </nav>
